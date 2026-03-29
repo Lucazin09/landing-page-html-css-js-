@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeMaster — Guia Completo Web Dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   RESET & VARIABLES
+═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --red:        #e52222;
+  --red-light:  #ff4444;
+  --red-dark:   #a51515;
+  --red-glow:   rgba(229,34,34,0.15);
+  --red-dim:    rgba(229,34,34,0.08);
+  --bg:         #080808;
+  --bg2:        #0e0e0e;
+  --bg3:        #141414;
+  --card:       #111111;
+  --border:     rgba(229,34,34,0.18);
+  --border-dim: rgba(255,255,255,0.06);
+  --text:       #d8d8d8;
+  --text-muted: #606060;
+  --text-dim:   #888;
+  --white:      #ffffff;
+  --code-bg:    #0a0a0a;
+  --green:      #3ddc84;
+  --yellow:     #f5c518;
+  --mono:       'JetBrains Mono', monospace;
+  --sans:       'Syne', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ═══════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════ */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--red-dark); border-radius: 2px; }
+
+/* ═══════════════════════════════════════════
+   PROGRESS BAR
+═══════════════════════════════════════════ */
+#pgbar {
+  position: fixed; top: 0; left: 0; z-index: 999;
+  height: 3px; width: 0;
+  background: linear-gradient(90deg, var(--red-dark), var(--red-light));
+  transition: width .1s linear;
+  box-shadow: 0 0 10px var(--red);
+}
+
+/* ═══════════════════════════════════════════
+   SIDEBAR NAV
+═══════════════════════════════════════════ */
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0;
+  width: 260px; z-index: 80;
+  background: var(--bg2);
+  border-right: 1px solid var(--border-dim);
+  display: flex; flex-direction: column;
+  padding: 0;
+  transition: transform .3s ease;
+}
+
+.sidebar-logo {
+  display: flex; align-items: center; gap: 10px;
+  padding: 24px 22px 20px;
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.logo-icon {
+  width: 36px; height: 36px;
+  background: var(--red);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+
+.logo-text {
+  font-size: 1.1rem; font-weight: 800;
+  color: var(--white); letter-spacing: -.02em;
+}
+
+.logo-text span { color: var(--red); }
+
+.nav-sections {
+  flex: 1; overflow-y: auto; padding: 16px 12px;
+}
+
+.nav-section-title {
+  font-family: var(--mono);
+  font-size: .65rem; font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: .12em; text-transform: uppercase;
+  padding: 10px 10px 6px;
+}
+
+.nav-link {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 10px; border-radius: 7px;
+  color: var(--text-dim);
+  text-decoration: none; font-size: .85rem; font-weight: 500;
+  transition: all .2s;
+  margin-bottom: 1px;
+}
+
+.nav-link:hover { background: var(--red-dim); color: var(--red-light); }
+.nav-link.active { background: var(--red-glow); color: var(--red); border-left: 2px solid var(--red); }
+
+.nav-link .nl-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor; flex-shrink: 0; opacity: .6;
+}
+
+.nav-badge {
+  margin-left: auto; font-size: .65rem; font-weight: 700;
+  padding: 2px 7px; border-radius: 20px;
+  font-family: var(--mono);
+}
+
+.badge-basic    { background: rgba(61,220,132,.12); color: var(--green); }
+.badge-inter    { background: rgba(245,197,24,.12);  color: var(--yellow); }
+.badge-advanced { background: rgba(229,34,34,.15);   color: var(--red-light); }
+
+.sidebar-footer {
+  padding: 16px 22px;
+  border-top: 1px solid var(--border-dim);
+  font-size: .75rem; color: var(--text-muted);
+  font-family: var(--mono);
+}
+
+/* ═══════════════════════════════════════════
+   MOBILE HAMBURGER
+═══════════════════════════════════════════ */
+.hamburger {
+  display: none;
+  position: fixed; top: 14px; left: 14px; z-index: 90;
+  background: var(--red);
+  border: none; border-radius: 8px;
+  width: 42px; height: 42px;
+  cursor: pointer;
+  flex-direction: column; justify-content: center; align-items: center; gap: 5px;
+}
+.hamburger span {
+  display: block; width: 20px; height: 2px;
+  background: white; border-radius: 2px;
+  transition: all .3s;
+}
+.sidebar-overlay {
+  display: none; position: fixed; inset: 0; z-index: 70;
+  background: rgba(0,0,0,.6); backdrop-filter: blur(3px);
+}
+
+/* ═══════════════════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════════════════ */
+.main {
+  margin-left: 260px;
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════ */
+.hero {
+  position: relative;
+  padding: 80px 60px 70px;
+  border-bottom: 1px solid var(--border-dim);
+  overflow: hidden;
+}
+
+.hero-lines {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(229,34,34,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(229,34,34,.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.hero-glow {
+  position: absolute; top: -100px; right: -100px;
+  width: 500px; height: 500px;
+  background: radial-gradient(ellipse, rgba(229,34,34,.08) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: .72rem;
+  color: var(--red); letter-spacing: .1em; text-transform: uppercase;
+  margin-bottom: 18px;
+  border: 1px solid var(--border); border-radius: 4px; padding: 4px 12px;
+  background: var(--red-dim);
+}
+
+.hero-tag::before { content: '//'; opacity: .5; }
+
+.hero h1 {
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  font-weight: 800; line-height: 1.08;
+  color: var(--white); letter-spacing: -.03em;
+  margin-bottom: 18px;
+}
+
+.hero h1 em { color: var(--red); font-style: normal; }
+
+.hero-desc {
+  max-width: 580px;
+  font-size: 1rem; line-height: 1.75;
+  color: var(--text-muted);
+  margin-bottom: 36px;
+}
+
+.hero-pills {
+  display: flex; flex-wrap: wrap; gap: 10px;
+}
+
+.pill {
+  display: flex; align-items: center; gap: 7px;
+  padding: 8px 16px; border-radius: 6px;
+  font-size: .82rem; font-weight: 600;
+  border: 1px solid var(--border-dim);
+  background: var(--card);
+  color: var(--text);
+  transition: all .2s;
+}
+
+.pill:hover { border-color: var(--red); color: var(--red-light); }
+.pill-icon { font-size: 1rem; }
+
+/* hero stats */
+.hero-stats {
+  display: flex; gap: 40px; flex-wrap: wrap;
+  margin-top: 48px; padding-top: 32px;
+  border-top: 1px solid var(--border-dim);
+}
+
+.hstat-num {
+  font-family: var(--mono); font-size: 1.8rem; font-weight: 700;
+  color: var(--red); display: block; line-height: 1;
+}
+.hstat-label { font-size: .78rem; color: var(--text-muted); margin-top: 4px; }
+
+/* ═══════════════════════════════════════════
+   CONTENT AREA
+═══════════════════════════════════════════ */
+.content { padding: 60px; }
+
+/* ═══════════════════════════════════════════
+   LESSON SECTIONS
+═══════════════════════════════════════════ */
+.lesson-section { margin-bottom: 80px; }
+
+.ls-header {
+  display: flex; align-items: flex-start; gap: 20px;
+  margin-bottom: 40px; padding-bottom: 24px;
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.ls-icon {
+  width: 52px; height: 52px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; flex-shrink: 0;
+  border: 1px solid;
+}
+
+.icon-html  { background: rgba(228,77,38,.12);  border-color: rgba(228,77,38,.3);  }
+.icon-css   { background: rgba(21,114,182,.12);  border-color: rgba(21,114,182,.3); }
+.icon-js    { background: rgba(245,197,24,.12);  border-color: rgba(245,197,24,.3); }
+.icon-proj  { background: rgba(229,34,34,.12);   border-color: rgba(229,34,34,.3);  }
+
+.ls-header-text { flex: 1; }
+
+.ls-kicker {
+  font-family: var(--mono); font-size: .68rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.kicker-html  { color: #e44d26; }
+.kicker-css   { color: #1572b6; }
+.kicker-js    { color: #f5c518; }
+.kicker-proj  { color: var(--red); }
+
+.ls-title {
+  font-size: 1.8rem; font-weight: 800;
+  color: var(--white); letter-spacing: -.02em;
+}
+
+.ls-desc { margin-top: 8px; color: var(--text-muted); line-height: 1.65; font-size: .9rem; }
+
+/* ═══════════════════════════════════════════
+   LEVEL BLOCKS
+═══════════════════════════════════════════ */
+.level-block { margin-bottom: 52px; }
+
+.level-header {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 28px;
+}
+
+.level-badge {
+  font-family: var(--mono); font-size: .7rem; font-weight: 700;
+  padding: 4px 12px; border-radius: 4px; letter-spacing: .08em;
+  text-transform: uppercase; flex-shrink: 0;
+}
+
+.lb-basic    { background: rgba(61,220,132,.12); color: var(--green); border: 1px solid rgba(61,220,132,.25); }
+.lb-inter    { background: rgba(245,197,24,.12);  color: var(--yellow); border: 1px solid rgba(245,197,24,.25); }
+.lb-advanced { background: rgba(229,34,34,.12);   color: var(--red-light); border: 1px solid rgba(229,34,34,.3); }
+
+.level-title {
+  font-size: 1.15rem; font-weight: 700;
+  color: var(--white);
+}
+
+.level-line { flex: 1; height: 1px; background: var(--border-dim); }
+
+/* ═══════════════════════════════════════════
+   CONCEPT CARDS
+═══════════════════════════════════════════ */
+.concept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.concept-card {
+  background: var(--card);
+  border: 1px solid var(--border-dim);
+  border-radius: 12px;
+  padding: 20px;
+  transition: all .25s;
+  position: relative; overflow: hidden;
+}
+
+.concept-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--red), transparent);
+  opacity: 0; transition: opacity .25s;
+}
+
+.concept-card:hover { border-color: rgba(229,34,34,.3); transform: translateY(-2px); }
+.concept-card:hover::before { opacity: 1; }
+
+.cc-icon { font-size: 1.4rem; margin-bottom: 10px; display: block; }
+.cc-title { font-size: .92rem; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+.cc-desc  { font-size: .82rem; color: var(--text-muted); line-height: 1.6; }
+
+/* ═══════════════════════════════════════════
+   CODE BLOCKS
+═══════════════════════════════════════════ */
+.code-block {
+  margin: 20px 0 28px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-dim);
+  box-shadow: 0 4px 24px rgba(0,0,0,.4);
+}
+
+.code-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px;
+  background: #0d0d0d;
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.code-dots { display: flex; gap: 6px; }
+.code-dots span {
+  width: 11px; height: 11px; border-radius: 50%;
+}
+.code-dots span:nth-child(1) { background: #ff5f56; }
+.code-dots span:nth-child(2) { background: #ffbd2e; }
+.code-dots span:nth-child(3) { background: #27c93f; }
+
+.code-lang {
+  font-family: var(--mono); font-size: .7rem;
+  color: var(--text-muted); letter-spacing: .06em;
+  background: var(--bg3); padding: 3px 10px; border-radius: 4px;
+}
+
+.copy-btn {
+  background: var(--red-dim);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--red-light);
+  font-family: var(--mono); font-size: .68rem;
+  padding: 3px 10px; cursor: pointer;
+  transition: all .2s;
+}
+.copy-btn:hover { background: var(--red-glow); }
+
+pre {
+  background: var(--code-bg);
+  padding: 20px;
+  overflow-x: auto;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: .82rem;
+  line-height: 1.7;
+  color: #e0e0e0;
+}
+
+/* Syntax highlighting */
+.kw  { color: #ff6b6b; }   /* keywords */
+.fn  { color: #61dafb; }   /* functions */
+.str { color: #a8ff78; }   /* strings */
+.cm  { color: #555; font-style: italic; } /* comments */
+.num { color: #f5c518; }   /* numbers */
+.tag { color: #ff6b6b; }   /* html tags */
+.atr { color: #61dafb; }   /* attributes */
+.val { color: #a8ff78; }   /* values */
+.sel { color: #c792ea; }   /* css selectors */
+.prp { color: #80cbc4; }   /* css properties */
+
+/* ═══════════════════════════════════════════
+   INFO CALLOUTS
+═══════════════════════════════════════════ */
+.callout {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 16px 18px;
+  border-radius: 10px;
+  margin: 20px 0;
+  border-left: 3px solid;
+  font-size: .88rem; line-height: 1.65;
+}
+
+.callout-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+.callout-text  { color: var(--text); }
+.callout-title { font-weight: 700; margin-bottom: 3px; }
+
+.callout-tip  { background: rgba(61,220,132,.06);  border-color: var(--green); }
+.callout-tip .callout-title { color: var(--green); }
+
+.callout-warn { background: rgba(245,197,24,.06);  border-color: var(--yellow); }
+.callout-warn .callout-title { color: var(--yellow); }
+
+.callout-info { background: rgba(229,34,34,.06);   border-color: var(--red); }
+.callout-info .callout-title { color: var(--red-light); }
+
+/* ═══════════════════════════════════════════
+   PROPERTY TABLE
+═══════════════════════════════════════════ */
+.prop-table {
+  width: 100%; border-collapse: collapse;
+  margin: 20px 0; font-size: .85rem;
+}
+
+.prop-table th {
+  background: var(--bg3); color: var(--red-light);
+  font-family: var(--mono); font-size: .72rem;
+  letter-spacing: .08em; text-transform: uppercase;
+  padding: 10px 14px; text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.prop-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-dim);
+  color: var(--text);
+  vertical-align: top;
+}
+
+.prop-table tr:hover td { background: var(--red-dim); }
+.prop-table code { font-family: var(--mono); color: var(--red-light); font-size: .8rem; }
+
+/* ═══════════════════════════════════════════
+   PROJECTS SECTION
+═══════════════════════════════════════════ */
+.project-card {
+  background: var(--card);
+  border: 1px solid var(--border-dim);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 40px;
+  transition: border-color .25s;
+}
+
+.project-card:hover { border-color: rgba(229,34,34,.3); }
+
+.project-header {
+  padding: 24px 28px 20px;
+  border-bottom: 1px solid var(--border-dim);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+
+.project-title-wrap h3 {
+  font-size: 1.15rem; font-weight: 800; color: var(--white);
+}
+
+.project-title-wrap p {
+  margin-top: 4px; font-size: .83rem; color: var(--text-muted); line-height: 1.55;
+}
+
+.project-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.ptag {
+  font-family: var(--mono); font-size: .65rem; font-weight: 700;
+  padding: 3px 9px; border-radius: 4px; text-transform: uppercase;
+}
+.ptag-html { background: rgba(228,77,38,.12); color: #e44d26; border: 1px solid rgba(228,77,38,.25); }
+.ptag-css  { background: rgba(21,114,182,.12); color: #1572b6; border: 1px solid rgba(21,114,182,.25); }
+.ptag-js   { background: rgba(245,197,24,.12); color: #f5c518; border: 1px solid rgba(245,197,24,.25); }
+
+.project-demo {
+  padding: 28px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.project-code { padding: 0; }
+.project-code .code-block { margin: 0; border-radius: 0; border: none; border-top: 1px solid var(--border-dim); }
+
+/* ═══════════════════════════════════════════
+   TODO DEMO
+═══════════════════════════════════════════ */
+.demo-todo {
+  background: linear-gradient(135deg, #1a0a0a, #0a0010);
+  border-radius: 12px; padding: 28px;
+  max-width: 420px; margin: 0 auto;
+  border: 1px solid rgba(229,34,34,.2);
+}
+.demo-todo h3 { color: white; margin-bottom: 18px; font-size: 1rem; }
+.demo-input-row { display: flex; gap: 8px; margin-bottom: 16px; }
+.demo-input {
+  flex: 1; padding: 9px 12px;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+  border-radius: 7px; color: white; font-family: var(--sans); font-size: .85rem;
+}
+.demo-input:focus { outline: none; border-color: var(--red); }
+.demo-add-btn {
+  padding: 9px 16px; background: var(--red); color: white;
+  border: none; border-radius: 7px; cursor: pointer; font-weight: 700; font-size: .85rem;
+  transition: background .2s;
+}
+.demo-add-btn:hover { background: var(--red-light); }
+.demo-list { list-style: none; }
+.demo-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; background: rgba(255,255,255,.04);
+  border-radius: 7px; margin-bottom: 6px; transition: all .2s;
+}
+.demo-item.done { opacity: .5; text-decoration: line-through; }
+.demo-item span { flex: 1; font-size: .85rem; color: white; cursor: pointer; }
+.demo-del {
+  background: rgba(229,34,34,.15); border: 1px solid rgba(229,34,34,.25);
+  color: var(--red-light); padding: 3px 8px; border-radius: 5px;
+  cursor: pointer; font-size: .72rem; border-style: solid; transition: all .2s;
+}
+.demo-del:hover { background: var(--red); color: white; }
+
+/* ═══════════════════════════════════════════
+   WEATHER DEMO
+═══════════════════════════════════════════ */
+.demo-weather {
+  background: linear-gradient(135deg, #0a1020, #0a0a18);
+  border-radius: 12px; padding: 28px;
+  max-width: 360px; margin: 0 auto;
+  border: 1px solid rgba(21,114,182,.3);
+  text-align: center;
+}
+.demo-weather h3 { color: white; margin-bottom: 18px; font-size: 1rem; }
+.demo-weather input {
+  width: 100%; padding: 9px 12px;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1);
+  border-radius: 7px; color: white; font-family: var(--sans);
+  font-size: .85rem; margin-bottom: 8px;
+}
+.demo-weather input:focus { outline: none; border-color: #1572b6; }
+.demo-weather button {
+  width: 100%; padding: 9px; background: #1572b6; color: white;
+  border: none; border-radius: 7px; cursor: pointer; font-weight: 700;
+  font-size: .85rem; transition: background .2s; margin-bottom: 16px;
+}
+.demo-weather button:hover { background: #1a8fd1; }
+.weather-display { display: none; }
+.weather-city   { font-size: 1.3rem; font-weight: 800; color: white; }
+.weather-temp   { font-size: 3rem; font-weight: 800; color: #61dafb; margin: 10px 0; }
+.weather-desc   { color: rgba(255,255,255,.6); font-size: .9rem; margin-bottom: 16px; }
+.weather-grid   { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.weather-stat   { background: rgba(255,255,255,.06); border-radius: 8px; padding: 10px; }
+.ws-label { font-size: .68rem; color: rgba(255,255,255,.4); }
+.ws-val   { font-size: 1rem; font-weight: 700; color: white; }
+
+/* ═══════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════ */
+@keyframes fadeUp   { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+@keyframes scan     { 0%,100% { opacity:.15; } 50% { opacity:.35; } }
+@keyframes blink    { 0%,100% { opacity:1; } 50% { opacity:0; } }
+
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.vis { opacity: 1; transform: none; }
+
+.hero > * { animation: fadeUp .6s ease both; }
+.hero-tag   { animation-delay: 0s; }
+.hero h1    { animation-delay: .1s; }
+.hero-desc  { animation-delay: .18s; }
+.hero-pills { animation-delay: .26s; }
+.hero-stats { animation-delay: .34s; }
+
+/* ═══════════════════════════════════════════
+   SECTION DIVIDER
+═══════════════════════════════════════════ */
+.divider {
+  display: flex; align-items: center; gap: 16px;
+  margin: 48px 0 40px;
+}
+.divider-line { flex: 1; height: 1px; background: var(--border-dim); }
+.divider-text {
+  font-family: var(--mono); font-size: .7rem; color: var(--text-muted);
+  letter-spacing: .1em; text-transform: uppercase;
+  padding: 4px 12px; border: 1px solid var(--border-dim);
+  border-radius: 20px;
+}
+
+/* ═══════════════════════════════════════════
+   BACK TO TOP
+═══════════════════════════════════════════ */
+#btt {
+  position: fixed; bottom: 28px; right: 28px; z-index: 80;
+  width: 44px; height: 44px;
+  background: var(--red);
+  border: none; border-radius: 10px;
+  color: white; font-size: 1.1rem;
+  cursor: pointer; display: none;
+  align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(229,34,34,.4);
+  transition: all .2s;
+}
+#btt:hover { background: var(--red-light); transform: translateY(-3px); }
+#btt.show  { display: flex; }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-overlay.open { display: block; }
+  .hamburger { display: flex; }
+  .main { margin-left: 0; }
+  .hero { padding: 70px 24px 48px; }
+  .content { padding: 40px 24px; }
+  .hero h1 { font-size: 2rem; }
+  .concept-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="pgbar"></div>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">⚡</div>
+    <span class="logo-text">Code<span>Master</span></span>
+  </div>
+
+  <nav class="nav-sections">
+    <div class="nav-section-title">HTML</div>
+    <a href="#html-basico"   class="nav-link active"><span class="nl-dot"></span>Básico<span class="nav-badge badge-basic">N1</span></a>
+    <a href="#html-inter"    class="nav-link"><span class="nl-dot"></span>Intermediário<span class="nav-badge badge-inter">N2</span></a>
+    <a href="#html-avancado" class="nav-link"><span class="nl-dot"></span>Avançado<span class="nav-badge badge-advanced">N3</span></a>
+
+    <div class="nav-section-title">CSS</div>
+    <a href="#css-basico"   class="nav-link"><span class="nl-dot"></span>Básico<span class="nav-badge badge-basic">N1</span></a>
+    <a href="#css-inter"    class="nav-link"><span class="nl-dot"></span>Intermediário<span class="nav-badge badge-inter">N2</span></a>
+    <a href="#css-avancado" class="nav-link"><span class="nl-dot"></span>Avançado<span class="nav-badge badge-advanced">N3</span></a>
+
+    <div class="nav-section-title">JavaScript</div>
+    <a href="#js-basico"   class="nav-link"><span class="nl-dot"></span>Básico<span class="nav-badge badge-basic">N1</span></a>
+    <a href="#js-inter"    class="nav-link"><span class="nl-dot"></span>Intermediário<span class="nav-badge badge-inter">N2</span></a>
+    <a href="#js-avancado" class="nav-link"><span class="nl-dot"></span>Avançado<span class="nav-badge badge-advanced">N3</span></a>
+
+    <div class="nav-section-title">Projetos</div>
+    <a href="#proj-todo"    class="nav-link"><span class="nl-dot"></span>To-Do List</a>
+    <a href="#proj-weather" class="nav-link"><span class="nl-dot"></span>Weather App</a>
+  </nav>
+
+  <div class="sidebar-footer">v1.0 · HTML + CSS + JS</div>
+</aside>
+
+<div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+  <span></span><span></span><span></span>
+</button>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-lines"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-tag">Guia Completo · Do Básico ao Avançado</div>
+    <h1>HTML, CSS &amp;<br><em>JavaScript</em></h1>
+    <p class="hero-desc">Um guia completo e detalhado com exemplos de código reais para aprender desenvolvimento web do zero ao nível profissional.</p>
+    <div class="hero-pills">
+      <div class="pill"><span class="pill-icon">🟧</span> HTML5</div>
+      <div class="pill"><span class="pill-icon">🟦</span> CSS3</div>
+      <div class="pill"><span class="pill-icon">🟨</span> JavaScript ES6+</div>
+      <div class="pill"><span class="pill-icon">🔴</span> Projetos Práticos</div>
+    </div>
+    <div class="hero-stats">
+      <div><span class="hstat-num">3</span><div class="hstat-label">Tecnologias</div></div>
+      <div><span class="hstat-num">9</span><div class="hstat-label">Níveis</div></div>
+      <div><span class="hstat-num">2</span><div class="hstat-label">Projetos</div></div>
+      <div><span class="hstat-num">∞</span><div class="hstat-label">Exemplos</div></div>
+    </div>
+  </section>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ════════════════════════════════════
+         HTML
+    ════════════════════════════════════ -->
+    <div class="lesson-section reveal" id="html-section">
+      <div class="ls-header">
+        <div class="ls-icon icon-html">🟧</div>
+        <div class="ls-header-text">
+          <div class="ls-kicker kicker-html">// linguagem de marcação</div>
+          <h2 class="ls-title">HTML — HyperText Markup Language</h2>
+          <p class="ls-desc">Aprenda a estruturar qualquer página web com as tags corretas, semântica moderna e boas práticas de acessibilidade.</p>
+        </div>
+      </div>
+
+      <!-- N1 BÁSICO -->
+      <div class="level-block" id="html-basico">
+        <div class="level-header">
+          <span class="level-badge lb-basic">Nível 1</span>
+          <span class="level-title">Básico</span>
+          <div class="level-line"></div>
+        </div>
+
+        <div class="concept-grid">
+          <div class="concept-card">
+            <span class="cc-icon">📄</span>
+            <div class="cc-title">Estrutura Base</div>
+            <div class="cc-desc">DOCTYPE, html, head, body — a espinha dorsal de toda página HTML5.</div>
+          </div>
+          <div class="concept-card">
+            <span class="cc-icon">🏷️</span>
+            <div class="cc-title">Tags Essenciais</div>
+            <div class="cc-desc">Títulos h1-h6, parágrafos, links, imagens, listas e tabelas.</div>
+          </div>
+          <div class="concept-card">
+            <span class="cc-icon">📋</span>
+            <div class="cc-title">Formulários</div>
+            <div class="cc-desc">input, textarea, select, button — coletar dados do usuário.</div>
+          </div>
+        </div>
+
+        <div class="callout callout-tip">
+          <span class="callout-icon">💡</span>
+          <div class="callout-text"><div class="callout-title">Estrutura Mínima</div>Todo documento HTML precisa de DOCTYPE, html, head com meta charset e viewport, e body.</div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">index.html</span>
+            <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+          </div>
+<pre><span class="cm">&lt;!-- Estrutura Base do HTML5 --&gt;</span>
+<span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="atr">lang</span>=<span class="val">"pt-br"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;head&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="atr">charset</span>=<span class="val">"UTF-8"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="atr">name</span>=<span class="val">"viewport"</span> <span class="atr">content</span>=<span class="val">"width=device-width, initial-scale=1.0"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;title&gt;</span>Minha Primeira Página<span class="tag">&lt;/title&gt;</span>
+<span class="tag">&lt;/head&gt;</span>
+<span class="tag">&lt;body&gt;</span>
+    <span class="tag">&lt;h1&gt;</span>Olá, Mundo!<span class="tag">&lt;/h1&gt;</span>
+    <span class="tag">&lt;p&gt;</span>Este é meu primeiro parágrafo.<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">tags.html — Principais Tags</span>
+            <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+          </div>
+<pre><span class="cm">&lt;!-- Cabeçalhos --&gt;</span>
+<span class="tag">&lt;h1&gt;</span>Título Principal<span class="tag">&lt;/h1&gt;</span>
+<span class="tag">&lt;h2&gt;</span>Subtítulo<span class="tag">&lt;/h2&gt;</span>
+<span class="tag">&lt;h3&gt;</span>Seção<span class="tag">&lt;/h3&gt;</span>
+
+<span class="cm">&lt;!-- Parágrafos e Formatação --&gt;</span>
+<span class="tag">&lt;p&gt;</span>Texto normal<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;strong&gt;</span>Texto importante (negrito)<span class="tag">&lt;/strong&gt;</span>
+<span class="tag">&lt;em&gt;</span>Texto enfatizado (itálico)<span class="tag">&lt;/em&gt;</span>
+
+<span class="cm">&lt;!-- Links e Imagens --&gt;</span>
+<span class="tag">&lt;a</span> <span class="atr">href</span>=<span class="val">"https://www.google.com"</span><span class="tag">&gt;</span>Clique aqui<span class="tag">&lt;/a&gt;</span>
+<span class="tag">&lt;img</span> <span class="atr">src</span>=<span class="val">"imagem.jpg"</span> <span class="atr">alt</span>=<span class="val">"Descrição da imagem"</span><span class="tag">&gt;</span>
+
+<span class="cm">&lt;!-- Listas --&gt;</span>
+<span class="tag">&lt;ul&gt;</span>
+    <span class="tag">&lt;li&gt;</span>Item não ordenado<span class="tag">&lt;/li&gt;</span>
+    <span class="tag">&lt;li&gt;</span>Outro item<span class="tag">&lt;/li&gt;</span>
+<span class="tag">&lt;/ul&gt;</span>
+
+<span class="tag">&lt;ol&gt;</span>
+    <span class="tag">&lt;li&gt;</span>Item ordenado 1<span class="tag">&lt;/li&gt;</span>
+    <span class="tag">&lt;li&gt;</span>Item ordenado 2<span class="tag">&lt;/li&gt;</span>
+<span class="tag">&lt;/ol&gt;</span>
+
+<span class="cm">&lt;!-- Tabela --&gt;</span>
+<span class="tag">&lt;table</span> <span class="atr">border</span>=<span class="val">"1"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;tr&gt;&lt;th&gt;</span>Nome<span class="tag">&lt;/th&gt;&lt;th&gt;</span>Idade<span class="tag">&lt;/th&gt;&lt;/tr&gt;</span>
+    <span class="tag">&lt;tr&gt;&lt;td&gt;</span>João<span class="tag">&lt;/td&gt;&lt;td&gt;</span>25<span class="tag">&lt;/td&gt;&lt;/tr&gt;</span>
+<span class="tag">&lt;/table&gt;</span>
+
+<span class="cm">&lt;!-- Formulário --&gt;</span>
+<span class="tag">&lt;form</span> <span class="atr">action</span>=<span class="val">"/enviar"</span> <span class="atr">method</span>=<span class="val">"POST"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;input</span> <span class="atr">type</span>=<span class="val">"text"</span> <span class="atr">placeholder</span>=<span class="val">"Digite seu nome"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;input</span> <span class="atr">type</span>=<span class="val">"email"</span> <span class="atr">placeholder</span>=<span class="val">"Email"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;button</span> <span class="atr">type</span>=<span class="val">"submit"</span><span class="tag">&gt;</span>Enviar<span class="tag">&lt;/button&gt;</span>
+<span class="tag">&lt;/form&gt;</span></pre>
+        </div>
+      </div>
+
+      <!-- N2 INTERMEDIÁRIO -->
+      <div class="level-block" id="html-inter">
+        <div class="level-header">
+          <span class="level-badge lb-inter">Nível 2</span>
+          <span class="level-title">Intermediário — Tags Semânticas</span>
+          <div class="level-line"></div>
+        </div>
+
+        <div class="callout callout-warn">
+          <span class="callout-icon">⚠️</span>
+          <div class="callout-text"><div class="callout-title">Por que usar tags semânticas?</div>Tags semânticas melhoram o SEO, acessibilidade para leitores de tela, e facilitam a manutenção do código.</div>
+        </div>
+
+        <table class="prop-table">
+          <tr><th>Tag</th><th>Função</th></tr>
+          <tr><td><code>&lt;header&gt;</code></td><td>Cabeçalho do site ou seção</td></tr>
+          <tr><td><code>&lt;nav&gt;</code></td><td>Bloco de navegação</td></tr>
+          <tr><td><code>&lt;main&gt;</code></td><td>Conteúdo principal (único por página)</td></tr>
+          <tr><td><code>&lt;article&gt;</code></td><td>Conteúdo independente e reutilizável</td></tr>
+          <tr><td><code>&lt;section&gt;</code></td><td>Agrupamento temático de conteúdo</td></tr>
+          <tr><td><code>&lt;aside&gt;</code></td><td>Conteúdo lateral / complementar</td></tr>
+          <tr><td><code>&lt;footer&gt;</code></td><td>Rodapé do site ou seção</td></tr>
+        </table>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">semantico.html</span>
+            <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+          </div>
+<pre><span class="tag">&lt;body&gt;</span>
+    <span class="tag">&lt;header&gt;</span>
+        <span class="tag">&lt;nav&gt;</span>
+            <span class="tag">&lt;ul&gt;</span>
+                <span class="tag">&lt;li&gt;&lt;a</span> <span class="atr">href</span>=<span class="val">"#home"</span><span class="tag">&gt;</span>Home<span class="tag">&lt;/a&gt;&lt;/li&gt;</span>
+                <span class="tag">&lt;li&gt;&lt;a</span> <span class="atr">href</span>=<span class="val">"#sobre"</span><span class="tag">&gt;</span>Sobre<span class="tag">&lt;/a&gt;&lt;/li&gt;</span>
+                <span class="tag">&lt;li&gt;&lt;a</span> <span class="atr">href</span>=<span class="val">"#contato"</span><span class="tag">&gt;</span>Contato<span class="tag">&lt;/a&gt;&lt;/li&gt;</span>
+            <span class="tag">&lt;/ul&gt;</span>
+        <span class="tag">&lt;/nav&gt;</span>
+    <span class="tag">&lt;/header&gt;</span>
+
+    <span class="tag">&lt;main&gt;</span>
+        <span class="tag">&lt;article&gt;</span>
+            <span class="tag">&lt;h1&gt;</span>Título do Artigo<span class="tag">&lt;/h1&gt;</span>
+            <span class="tag">&lt;section&gt;</span>
+                <span class="tag">&lt;h2&gt;</span>Seção 1<span class="tag">&lt;/h2&gt;</span>
+                <span class="tag">&lt;p&gt;</span>Conteúdo da seção...<span class="tag">&lt;/p&gt;</span>
+            <span class="tag">&lt;/section&gt;</span>
+            <span class="tag">&lt;aside&gt;</span>
+                <span class="tag">&lt;h3&gt;</span>Barra Lateral<span class="tag">&lt;/h3&gt;</span>
+                <span class="tag">&lt;p&gt;</span>Informações complementares<span class="tag">&lt;/p&gt;</span>
+            <span class="tag">&lt;/aside&gt;</span>
+        <span class="tag">&lt;/article&gt;</span>
+    <span class="tag">&lt;/main&gt;</span>
+
+    <span class="tag">&lt;footer&gt;</span>
+        <span class="tag">&lt;p&gt;</span>&amp;copy; 2024 Meu Site. Todos direitos reservados.<span class="tag">&lt;/p&gt;</span>
+    <span class="tag">&lt;/footer&gt;</span>
+<span class="tag">&lt;/body&gt;</span></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">multimedia.html — Vídeo, Áudio e Canvas</span>
+            <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+          </div>
+<pre><span class="cm">&lt;!-- Vídeo --&gt;</span>
+<span class="tag">&lt;video</span> <span class="atr">controls</span> <span class="atr">width</span>=<span class="val">"640"</span> <span class="atr">height</span>=<span class="val">"360"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;source</span> <span class="atr">src</span>=<span class="val">"video.mp4"</span> <span class="atr">type</span>=<span class="val">"video/mp4"</span><span class="tag">&gt;</span>
+    Seu navegador não suporta vídeo.
+<span class="tag">&lt;/video&gt;</span>
+
+<span class="cm">&lt;!-- Áudio --&gt;</span>
+<span class="tag">&lt;audio</span> <span class="atr">controls</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;source</span> <span class="atr">src</span>=<span class="val">"audio.mp3"</span> <span class="atr">type</span>=<span class="val">"audio/mpeg"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/audio&gt;</span>
+
+<span class="cm">&lt;!-- Canvas --&gt;</span>
+<span class="tag">&lt;canvas</span> <span class="atr">id</span>=<span class="val">"meuCanvas"</span> <span class="atr">width</span>=<span class="val">"400"</span> <span class="atr">height</span>=<span class="val">"200"</span><span class="tag">&gt;&lt;/canvas&gt;</span>
+<span class="tag">&lt;script&gt;</span>
+    <span class="kw">const</span> canvas = document.<span class="fn">getElementById</span>(<span class="str">'meuCanvas'</span>);
+    <span class="kw">const</span> ctx = canvas.<span class="fn">getContext</span>(<span class="str">'2d'</span>);
+    ctx.fillStyle = <span class="str">'red'</span>;
+    ctx.<span class="fn">fillRect</span>(<span class="num">10</span>, <span class="num">10</span>, <span class="num">100</span>, <span class="num">100</span>);
+<span class="tag">&lt;/script&gt;</span>
+
+<span class="cm">&lt;!-- SVG --&gt;</span>
+<span class="tag">&lt;svg</span> <span class="atr">width</span>=<span class="val">"100"</span> <span class="atr">height</span>=<span class="val">"100"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;circle</span> <span class="atr">cx</span>=<span class="val">"50"</span> <span class="atr">cy</span>=<span class="val">"50"</span> <span class="atr">r</span>=<span class="val">"40"</span> <span class="atr">fill</span>=<span class="val">"red"</span> <span class="tag">/&gt;</span>
+<span class="tag">&lt;/svg&gt;</span></pre>
+        </div>
+      </div>
+
+      <!-- N3 AVANÇADO -->
+      <div class="level-block" id="html-avancado">
+        <div class="level-header">
+          <span class="level-badge lb-advanced">Nível 3</span>
+          <span class="level-title">Avançado — Web Components</span>
+          <div class="level-line"></div>
+        </div>
+
+        <div class="callout callout-info">
+          <span class="callout-icon">🔴</span>
+          <div class="callout-text"><div class="callout-title">Web Components</div>Permitem criar elementos HTML customizados e reutilizáveis com Shadow DOM encapsulado, templates e Custom Elements API.</div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">web-component.html</span>
+            <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+          </div>
+<pre><span class="tag">&lt;template</span> <span class="atr">id</span>=<span class="val">"card-template"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;style&gt;</span>
+        <span class="sel">.card</span> {
+            <span class="prp">border</span>: <span class="num">1px</span> solid <span class="val">#ccc</span>;
+            <span class="prp">border-radius</span>: <span class="num">8px</span>;
+            <span class="prp">padding</span>: <span class="num">16px</span>;
+        }
+    <span class="tag">&lt;/style&gt;</span>
+    <span class="tag">&lt;div</span> <span class="atr">class</span>=<span class="val">"card"</span><span class="tag">&gt;</span>
+        <span class="tag">&lt;h3&gt;&lt;/h3&gt;</span>
+        <span class="tag">&lt;p&gt;&lt;/p&gt;</span>
+    <span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/template&gt;</span>
+
+<span class="tag">&lt;script&gt;</span>
+    <span class="kw">class</span> <span class="fn">CustomCard</span> <span class="kw">extends</span> HTMLElement {
+        <span class="fn">constructor</span>() {
+            <span class="kw">super</span>();
+            <span class="kw">const</span> template = document.<span class="fn">getElementById</span>(<span class="str">'card-template'</span>);
+            <span class="kw">const</span> content = template.content.<span class="fn">cloneNode</span>(<span class="kw">true</span>);
+            <span class="kw">this</span>.<span class="fn">attachShadow</span>({ mode: <span class="str">'open'</span> }).<span class="fn">appendChild</span>(content);
+        }
+
+        <span class="kw">static get</span> <span class="fn">observedAttributes</span>() {
+            <span class="kw">return</span> [<span class="str">'title'</span>, <span class="str">'content'</span>];
+        }
+
+        <span class="fn">attributeChangedCallback</span>(name, oldValue, newValue) {
+            <span class="kw">if</span> (name === <span class="str">'title'</span>)
+                <span class="kw">this</span>.shadowRoot.<span class="fn">querySelector</span>(<span class="str">'h3'</span>).textContent = newValue;
+            <span class="kw">if</span> (name === <span class="str">'content'</span>)
+                <span class="kw">this</span>.shadowRoot.<span class="fn">querySelector</span>(<span class="str">'p'</span>).textContent = newValue;
+        }
+    }
+
+    customElements.<span class="fn">define</span>(<span class="str">'custom-card'</span>, CustomCard);
+<span class="tag">&lt;/script&gt;</span>
+
+<span class="tag">&lt;custom-card</span> <span class="atr">title</span>=<span class="val">"Meu Card"</span> <span class="atr">content</span>=<span class="val">"Conteúdo do card"</span><span class="tag">&gt;&lt;/custom-card&gt;</span></pre>
+        </div>
+      </div>
+    </div><!-- end html -->
+
+    <div class="divider"><div class="divider-line"></div><div class="divider-text">CSS</div><div class="divider-line"></div></div>
+
+    <!-- ════════════════════════════════════
+         CSS
+    ════════════════════════════════════ -->
+    <div class="lesson-section reveal" id="css-section">
+      <div class="ls-header">
+        <div class="ls-icon icon-css">🎨</div>
+        <div class="ls-header-text">
+          <div class="ls-kicker kicker-css">// folhas de estilo em cascata</div>
+          <h2 class="ls-title">CSS — Cascading Style Sheets</h2>
+          <p class="ls-desc">Domine seletores, Flexbox, Grid, animações e variáveis CSS para criar interfaces modernas e responsivas.</p>
+        </div>
+      </div>
+
+      <!-- N1 -->
+      <div class="level-block" id="css-basico">
+        <div class="level-header">
+          <span class="level-badge lb-basic">Nível 1</span>
+          <span class="level-title">Básico — Seletores e Box Model</span>
+          <div class="level-line"></div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">style.css — Seletores e Propriedades</span>
+            <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+          </div>
+<pre><span class="cm">/* Seletor de Elemento */</span>
+<span class="sel">p</span> {
+    <span class="prp">color</span>: <span class="val">blue</span>;
+    <span class="prp">font-size</span>: <span class="num">16px</span>;
+}
+
+<span class="cm">/* Seletor de Classe */</span>
+<span class="sel">.destaque</span> {
+    <span class="prp">background-color</span>: <span class="val">yellow</span>;
+    <span class="prp">padding</span>: <span class="num">10px</span>;
+}
+
+<span class="cm">/* Seletor de ID */</span>
+<span class="sel">#cabecalho</span> {
+    <span class="prp">background-color</span>: <span class="val">#333</span>;
+    <span class="prp">color</span>: <span class="val">white</span>;
+}
+
+<span class="cm">/* Propriedades Básicas */</span>
+<span class="sel">.elemento</span> {
+    <span class="cm">/* Cores e Fundo */</span>
+    <span class="prp">color</span>: <span class="val">#ff0000</span>;
+    <span class="prp">background-color</span>: <span class="fn">rgba</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">0</span>, <span class="num">0.5</span>);
+
+    <span class="cm">/* Texto */</span>
+    <span class="prp">font-family</span>: <span class="val">Arial, sans-serif</span>;
+    <span class="prp">font-size</span>: <span class="num">16px</span>;
+    <span class="prp">font-weight</span>: <span class="val">bold</span>;
+    <span class="prp">text-align</span>: <span class="val">center</span>;
+
+    <span class="cm">/* Box Model */</span>
+    <span class="prp">width</span>: <span class="num">300px</span>;
+    <span class="prp">height</span>: <span class="num">200px</span>;
+    <span class="prp">margin</span>: <span class="num">10px</span>;
+    <span class="prp">padding</span>: <span class="num">20px</span>;
+    <span class="prp">border</span>: <span class="num">1px</span> solid <span class="val">#ccc</span>;
+
+    <span class="cm">/* Posicionamento */</span>
+    <span class="prp">position</span>: <span class="val">relative</span>;
+    <span class="prp">display</span>: <span class="val">block</span>;
+}</pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">flexbox.css — Layout com Flexbox</span>
+            <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+          </div>
+<pre><span class="cm">/* Container Flex */</span>
+<span class="sel">.container</span> {
+    <span class="prp">display</span>: <span class="val">flex</span>;
+    <span class="prp">flex-direction</span>: <span class="val">row</span>;            <span class="cm">/* row, column */</span>
+    <span class="prp">justify-content</span>: <span class="val">space-between</span>; <span class="cm">/* flex-start, center */</span>
+    <span class="prp">align-items</span>: <span class="val">center</span>;            <span class="cm">/* stretch, flex-start */</span>
+    <span class="prp">flex-wrap</span>: <span class="val">wrap</span>;
+    <span class="prp">gap</span>: <span class="num">20px</span>;
+}
+
+<span class="cm">/* Cartão com efeito hover */</span>
+<span class="sel">.card</span> {
+    <span class="prp">background</span>: <span class="val">white</span>;
+    <span class="prp">border-radius</span>: <span class="num">8px</span>;
+    <span class="prp">padding</span>: <span class="num">20px</span>;
+    <span class="prp">width</span>: <span class="num">300px</span>;
+    <span class="prp">box-shadow</span>: <span class="num">0 2px 10px</span> <span class="fn">rgba</span>(<span class="num">0,0,0,0.1</span>);
+    <span class="prp">transition</span>: <span class="val">transform 0.3s</span>;
+}
+
+<span class="sel">.card:hover</span> {
+    <span class="prp">transform</span>: <span class="fn">translateY</span>(<span class="num">-5px</span>);
+}</pre>
+        </div>
+      </div>
+
+      <!-- N2 -->
+      <div class="level-block" id="css-inter">
+        <div class="level-header">
+          <span class="level-badge lb-inter">Nível 2</span>
+          <span class="level-title">Intermediário — Grid e Animações</span>
+          <div class="level-line"></div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">grid.css — CSS Grid Layout</span>
+            <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+          </div>
+<pre><span class="cm">/* Grid Container */</span>
+<span class="sel">.grid-container</span> {
+    <span class="prp">display</span>: <span class="val">grid</span>;
+    <span class="prp">grid-template-columns</span>: <span class="fn">repeat</span>(<span class="num">3</span>, <span class="val">1fr</span>);
+    <span class="prp">gap</span>: <span class="num">20px</span>;
+    <span class="prp">padding</span>: <span class="num">20px</span>;
+}
+
+<span class="cm">/* Grid Areas — Layout de Página */</span>
+<span class="sel">.layout</span> {
+    <span class="prp">display</span>: <span class="val">grid</span>;
+    <span class="prp">grid-template-areas</span>:
+        <span class="str">"header  header  header"</span>
+        <span class="str">"sidebar main    main"</span>
+        <span class="str">"footer  footer  footer"</span>;
+    <span class="prp">gap</span>: <span class="num">10px</span>;
+}
+
+<span class="sel">.header</span> { <span class="prp">grid-area</span>: <span class="val">header</span>; }
+<span class="sel">.sidebar</span> { <span class="prp">grid-area</span>: <span class="val">sidebar</span>; }
+<span class="sel">.main</span> { <span class="prp">grid-area</span>: <span class="val">main</span>; }
+<span class="sel">.footer</span> { <span class="prp">grid-area</span>: <span class="val">footer</span>; }
+
+<span class="cm">/* Responsivo */</span>
+<span class="sel">@media (max-width: 768px)</span> {
+    <span class="sel">.layout</span> {
+        <span class="prp">grid-template-areas</span>:
+            <span class="str">"header"</span>
+            <span class="str">"main"</span>
+            <span class="str">"sidebar"</span>
+            <span class="str">"footer"</span>;
+    }
+}
+
+<span class="cm">/* Galeria Responsiva automática */</span>
+<span class="sel">.galeria</span> {
+    <span class="prp">display</span>: <span class="val">grid</span>;
+    <span class="prp">grid-template-columns</span>: <span class="fn">repeat</span>(<span class="val">auto-fill</span>, <span class="fn">minmax</span>(<span class="num">250px</span>, <span class="val">1fr</span>));
+    <span class="prp">grid-auto-rows</span>: <span class="fn">minmax</span>(<span class="num">200px</span>, <span class="val">auto</span>);
+    <span class="prp">gap</span>: <span class="num">15px</span>;
+}</pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">animations.css — Animações e Transições</span>
+            <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+          </div>
+<pre><span class="cm">/* Keyframes Animations */</span>
+<span class="sel">@keyframes slideIn</span> {
+    from { <span class="prp">transform</span>: <span class="fn">translateX</span>(<span class="num">-100%</span>); <span class="prp">opacity</span>: <span class="num">0</span>; }
+    to   { <span class="prp">transform</span>: <span class="fn">translateX</span>(<span class="num">0</span>);     <span class="prp">opacity</span>: <span class="num">1</span>; }
+}
+
+<span class="sel">@keyframes pulse</span> {
+    <span class="num">0%</span>   { <span class="prp">transform</span>: <span class="fn">scale</span>(<span class="num">1</span>); }
+    <span class="num">50%</span>  { <span class="prp">transform</span>: <span class="fn">scale</span>(<span class="num">1.05</span>); }
+    <span class="num">100%</span> { <span class="prp">transform</span>: <span class="fn">scale</span>(<span class="num">1</span>); }
+}
+
+<span class="sel">@keyframes spin</span> {
+    to { <span class="prp">transform</span>: <span class="fn">rotate</span>(<span class="num">360deg</span>); }
+}
+
+<span class="cm">/* Loading Spinner */</span>
+<span class="sel">.loader</span> {
+    <span class="prp">width</span>: <span class="num">40px</span>;
+    <span class="prp">height</span>: <span class="num">40px</span>;
+    <span class="prp">border</span>: <span class="num">4px</span> solid <span class="val">#f3f3f3</span>;
+    <span class="prp">border-top</span>: <span class="num">4px</span> solid <span class="val">#3498db</span>;
+    <span class="prp">border-radius</span>: <span class="num">50%</span>;
+    <span class="prp">animation</span>: <span class="val">spin 1s linear infinite</span>;
+}
+
+<span class="sel">.elemento-animado</span> {
+    <span class="prp">animation</span>: <span class="val">slideIn 0.5s ease-out, pulse 2s infinite</span>;
+}</pre>
+        </div>
+      </div>
+
+      <!-- N3 -->
+      <div class="level-block" id="css-avancado">
+        <div class="level-header">
+          <span class="level-badge lb-advanced">Nível 3</span>
+          <span class="level-title">Avançado — Variáveis e Temas</span>
+          <div class="level-line"></div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">variables.css — CSS Custom Properties e Temas</span>
+            <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+          </div>
+<pre><span class="sel">:root</span> {
+    <span class="prp">--primary-color</span>: <span class="val">#3498db</span>;
+    <span class="prp">--secondary-color</span>: <span class="val">#2ecc71</span>;
+    <span class="prp">--danger-color</span>: <span class="val">#e74c3c</span>;
+    <span class="prp">--spacing-unit</span>: <span class="num">8px</span>;
+    <span class="prp">--border-radius</span>: <span class="num">4px</span>;
+    <span class="prp">--font-size-base</span>: <span class="num">16px</span>;
+}
+
+<span class="cm">/* Tema Escuro */</span>
+<span class="sel">[data-theme="dark"]</span> {
+    <span class="prp">--bg-color</span>:   <span class="val">#1a1a1a</span>;
+    <span class="prp">--text-color</span>: <span class="val">#ffffff</span>;
+    <span class="prp">--card-bg</span>:    <span class="val">#2d2d2d</span>;
+}
+
+<span class="cm">/* Tema Claro */</span>
+<span class="sel">[data-theme="light"]</span> {
+    <span class="prp">--bg-color</span>:   <span class="val">#ffffff</span>;
+    <span class="prp">--text-color</span>: <span class="val">#333333</span>;
+    <span class="prp">--card-bg</span>:    <span class="val">#f5f5f5</span>;
+}
+
+<span class="sel">body</span> {
+    <span class="prp">background-color</span>: <span class="fn">var</span>(<span class="val">--bg-color</span>);
+    <span class="prp">color</span>: <span class="fn">var</span>(<span class="val">--text-color</span>);
+    <span class="prp">font-size</span>: <span class="fn">var</span>(<span class="val">--font-size-base</span>);
+}
+
+<span class="sel">.card</span> {
+    <span class="prp">background</span>: <span class="fn">var</span>(<span class="val">--card-bg</span>);
+    <span class="prp">padding</span>: <span class="fn">calc</span>(<span class="fn">var</span>(<span class="val">--spacing-unit</span>) * <span class="num">2</span>);
+    <span class="prp">border-radius</span>: <span class="fn">var</span>(<span class="val">--border-radius</span>);
+
+    <span class="cm">/* Funções modernas */</span>
+    <span class="prp">width</span>: <span class="fn">min</span>(<span class="num">100%</span>, <span class="num">300px</span>);
+    <span class="prp">margin</span>: <span class="fn">clamp</span>(<span class="num">10px</span>, <span class="num">5%</span>, <span class="num">50px</span>);
+}
+
+<span class="cm">/* CSS Filters */</span>
+<span class="sel">.imagem-efeito</span> {
+    <span class="prp">filter</span>: <span class="fn">blur</span>(<span class="num">5px</span>) <span class="fn">brightness</span>(<span class="num">0.8</span>) <span class="fn">contrast</span>(<span class="num">1.2</span>);
+    <span class="prp">transition</span>: <span class="val">filter 0.3s</span>;
+}
+<span class="sel">.imagem-efeito:hover</span> { <span class="prp">filter</span>: <span class="val">none</span>; }</pre>
+        </div>
+      </div>
+    </div><!-- end css -->
+
+    <div class="divider"><div class="divider-line"></div><div class="divider-text">JavaScript</div><div class="divider-line"></div></div>
+
+    <!-- ════════════════════════════════════
+         JAVASCRIPT
+    ════════════════════════════════════ -->
+    <div class="lesson-section reveal" id="js-section">
+      <div class="ls-header">
+        <div class="ls-icon icon-js">💛</div>
+        <div class="ls-header-text">
+          <div class="ls-kicker kicker-js">// linguagem da web</div>
+          <h2 class="ls-title">JavaScript — Linguagem da Web</h2>
+          <p class="ls-desc">Do básico ao avançado: variáveis, DOM, eventos, assincronismo, OOP, padrões funcionais e APIs modernas do navegador.</p>
+        </div>
+      </div>
+
+      <!-- N1 -->
+      <div class="level-block" id="js-basico">
+        <div class="level-header">
+          <span class="level-badge lb-basic">Nível 1</span>
+          <span class="level-title">Básico — Variáveis e Controle de Fluxo</span>
+          <div class="level-line"></div>
+        </div>
+
+        <div class="concept-grid">
+          <div class="concept-card">
+            <span class="cc-icon">📦</span>
+            <div class="cc-title">var / let / const</div>
+            <div class="cc-desc">var tem escopo de função. let e const têm escopo de bloco. Prefira const por padrão.</div>
+          </div>
+          <div class="concept-card">
+            <span class="cc-icon">🔢</span>
+            <div class="cc-title">Tipos Primitivos</div>
+            <div class="cc-desc">string, number, boolean, null, undefined, symbol e bigint.</div>
+          </div>
+          <div class="concept-card">
+            <span class="cc-icon">↩️</span>
+            <div class="cc-title">Arrow Functions</div>
+            <div class="cc-desc">Sintaxe concisa: const fn = (a, b) =&gt; a + b. Sem próprio this.</div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">basics.js — Variáveis e Tipos</span>
+            <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+          </div>
+<pre><span class="cm">// Variáveis</span>
+<span class="kw">var</span>   nome  = <span class="str">"João"</span>;   <span class="cm">// Escopo de função (evitar)</span>
+<span class="kw">let</span>   idade = <span class="num">25</span>;       <span class="cm">// Escopo de bloco</span>
+<span class="kw">const</span> PI    = <span class="num">3.14159</span>; <span class="cm">// Constante</span>
+
+<span class="cm">// Tipos Primitivos</span>
+<span class="kw">let</span> texto     = <span class="str">"Texto"</span>;
+<span class="kw">let</span> numero    = <span class="num">42</span>;
+<span class="kw">let</span> booleano  = <span class="kw">true</span>;
+<span class="kw">let</span> nulo      = <span class="kw">null</span>;
+<span class="kw">let</span> indefinido = <span class="kw">undefined</span>;
+
+<span class="cm">// Objetos e Arrays</span>
+<span class="kw">let</span> pessoa = {
+    nome: <span class="str">"Maria"</span>,
+    idade: <span class="num">30</span>,
+    <span class="fn">saudacao</span>() {
+        <span class="kw">return</span> <span class="str">`Olá, meu nome é ${<span class="kw">this</span>.nome}`</span>;
+    }
+};
+
+<span class="kw">let</span> frutas = [<span class="str">"maçã"</span>, <span class="str">"banana"</span>, <span class="str">"laranja"</span>];
+frutas.<span class="fn">push</span>(<span class="str">"uva"</span>);   <span class="cm">// Adicionar</span>
+frutas.<span class="fn">pop</span>();         <span class="cm">// Remover último</span>
+
+<span class="cm">// Funções</span>
+<span class="kw">function</span> <span class="fn">soma</span>(a, b) { <span class="kw">return</span> a + b; }
+
+<span class="cm">// Arrow Function</span>
+<span class="kw">const</span> <span class="fn">multiplicacao</span> = (a, b) => a * b;</pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">control.js — Controle de Fluxo e Loops</span>
+            <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+          </div>
+<pre><span class="cm">// Condicionais</span>
+<span class="kw">if</span> (idade >= <span class="num">18</span>) {
+    console.<span class="fn">log</span>(<span class="str">"Maior de idade"</span>);
+} <span class="kw">else if</span> (idade >= <span class="num">16</span>) {
+    console.<span class="fn">log</span>(<span class="str">"Pode votar"</span>);
+} <span class="kw">else</span> {
+    console.<span class="fn">log</span>(<span class="str">"Menor de idade"</span>);
+}
+
+<span class="cm">// Switch</span>
+<span class="kw">switch</span> (dia) {
+    <span class="kw">case</span> <span class="num">1</span>: console.<span class="fn">log</span>(<span class="str">"Segunda"</span>); <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="num">2</span>: console.<span class="fn">log</span>(<span class="str">"Terça"</span>);   <span class="kw">break</span>;
+    <span class="kw">default</span>: console.<span class="fn">log</span>(<span class="str">"Outro dia"</span>);
+}
+
+<span class="cm">// for clássico</span>
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++) console.<span class="fn">log</span>(i);
+
+<span class="cm">// for...of (arrays)</span>
+<span class="kw">for</span> (<span class="kw">let</span> fruta <span class="kw">of</span> frutas) console.<span class="fn">log</span>(fruta);
+
+<span class="cm">// for...in (objetos)</span>
+<span class="kw">for</span> (<span class="kw">let</span> chave <span class="kw">in</span> pessoa) {
+    console.<span class="fn">log</span>(<span class="str">`${chave}: ${pessoa[chave]}`</span>);
+}</pre>
+        </div>
+      </div>
+
+      <!-- N2 -->
+      <div class="level-block" id="js-inter">
+        <div class="level-header">
+          <span class="level-badge lb-inter">Nível 2</span>
+          <span class="level-title">Intermediário — DOM, Arrays e Async</span>
+          <div class="level-line"></div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">dom.js — Manipulação do DOM</span>
+            <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+          </div>
+<pre><span class="cm">// Selecionando Elementos</span>
+<span class="kw">const</span> el       = document.<span class="fn">getElementById</span>(<span class="str">'meuId'</span>);
+<span class="kw">const</span> query     = document.<span class="fn">querySelector</span>(<span class="str">'.seletor'</span>);
+<span class="kw">const</span> todos     = document.<span class="fn">querySelectorAll</span>(<span class="str">'div'</span>);
+
+<span class="cm">// Manipulando Conteúdo</span>
+el.textContent  = <span class="str">"Novo texto"</span>;
+el.innerHTML    = <span class="str">"&lt;strong&gt;HTML&lt;/strong&gt;"</span>;
+
+<span class="cm">// Manipulando Classes</span>
+el.classList.<span class="fn">add</span>(<span class="str">'nova-classe'</span>);
+el.classList.<span class="fn">remove</span>(<span class="str">'classe-antiga'</span>);
+el.classList.<span class="fn">toggle</span>(<span class="str">'ativo'</span>);
+
+<span class="cm">// Criando Elementos</span>
+<span class="kw">const</span> novoDiv = document.<span class="fn">createElement</span>(<span class="str">'div'</span>);
+novoDiv.textContent = <span class="str">"Novo elemento"</span>;
+document.body.<span class="fn">appendChild</span>(novoDiv);
+
+<span class="cm">// Eventos</span>
+<span class="kw">const</span> botao = document.<span class="fn">querySelector</span>(<span class="str">'button'</span>);
+botao.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, (event) => {
+    console.<span class="fn">log</span>(<span class="str">'Clicou!'</span>, event);
+});
+
+<span class="cm">// Event Delegation</span>
+document.<span class="fn">querySelector</span>(<span class="str">'.container'</span>).<span class="fn">addEventListener</span>(<span class="str">'click'</span>, (e) => {
+    <span class="kw">if</span> (e.target.<span class="fn">matches</span>(<span class="str">'.botao'</span>)) console.<span class="fn">log</span>(<span class="str">'Botão clicado'</span>);
+});</pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">arrays.js — Métodos Avançados</span>
+            <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+          </div>
+<pre><span class="kw">const</span> numeros = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>];
+
+<span class="cm">// map — transforma cada elemento</span>
+<span class="kw">const</span> dobrados = numeros.<span class="fn">map</span>(n => n * <span class="num">2</span>);          <span class="cm">// [2,4,6,8,10]</span>
+
+<span class="cm">// filter — filtra elementos</span>
+<span class="kw">const</span> pares    = numeros.<span class="fn">filter</span>(n => n % <span class="num">2</span> === <span class="num">0</span>); <span class="cm">// [2,4]</span>
+
+<span class="cm">// reduce — acumula valores</span>
+<span class="kw">const</span> soma     = numeros.<span class="fn">reduce</span>((acc, curr) => acc + curr, <span class="num">0</span>); <span class="cm">// 15</span>
+
+<span class="cm">// find e some</span>
+<span class="kw">const</span> primeiroPar  = numeros.<span class="fn">find</span>(n => n % <span class="num">2</span> === <span class="num">0</span>);  <span class="cm">// 2</span>
+<span class="kw">const</span> temMaior3    = numeros.<span class="fn">some</span>(n => n > <span class="num">3</span>);        <span class="cm">// true</span>
+
+<span class="cm">// Spread Operator</span>
+<span class="kw">const</span> array1   = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>];
+<span class="kw">const</span> array2   = [<span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>];
+<span class="kw">const</span> combinado = [...array1, ...array2]; <span class="cm">// [1,2,3,4,5,6]</span>
+
+<span class="cm">// Destructuring</span>
+<span class="kw">const</span> { nome, idadeUser } = pessoa;
+<span class="kw">const</span> [primeira, segunda] = frutas;</pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">async.js — Assincronismo: Callbacks, Promises, Async/Await</span>
+            <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+          </div>
+<pre><span class="cm">// Promises</span>
+<span class="kw">const</span> promise = <span class="kw">new</span> <span class="fn">Promise</span>((resolve, reject) => {
+    <span class="fn">setTimeout</span>(() => {
+        <span class="kw">const</span> sucesso = <span class="kw">true</span>;
+        <span class="kw">if</span> (sucesso) <span class="fn">resolve</span>(<span class="str">"Dados carregados"</span>);
+        <span class="kw">else</span>         <span class="fn">reject</span>(<span class="str">"Erro ao carregar"</span>);
+    }, <span class="num">1000</span>);
+});
+
+promise
+    .<span class="fn">then</span>(resultado => console.<span class="fn">log</span>(resultado))
+    .<span class="fn">catch</span>(erro    => console.<span class="fn">error</span>(erro))
+    .<span class="fn">finally</span>(()   => console.<span class="fn">log</span>(<span class="str">"Finalizado"</span>));
+
+<span class="cm">// Async/Await</span>
+<span class="kw">async function</span> <span class="fn">buscarUsuario</span>(id) {
+    <span class="kw">try</span> {
+        <span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`https://api.example.com/users/${id}`</span>);
+        <span class="kw">const</span> data     = <span class="kw">await</span> response.<span class="fn">json</span>();
+        <span class="kw">return</span> data;
+    } <span class="kw">catch</span> (error) {
+        console.<span class="fn">error</span>(<span class="str">"Erro:"</span>, error);
+    }
+}</pre>
+        </div>
+      </div>
+
+      <!-- N3 -->
+      <div class="level-block" id="js-avancado">
+        <div class="level-header">
+          <span class="level-badge lb-advanced">Nível 3</span>
+          <span class="level-title">Avançado — OOP, Padrões e APIs Modernas</span>
+          <div class="level-line"></div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">oop.js — Classes e Herança ES6</span>
+            <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+          </div>
+<pre><span class="kw">class</span> <span class="fn">Animal</span> {
+    <span class="fn">constructor</span>(nome, idade) {
+        <span class="kw">this</span>.nome  = nome;
+        <span class="kw">this</span>.idade = idade;
+    }
+
+    <span class="fn">fazerSom</span>() { console.<span class="fn">log</span>(<span class="str">`${<span class="kw">this</span>.nome} faz algum som`</span>); }
+
+    <span class="kw">get</span> <span class="fn">descricao</span>() { <span class="kw">return</span> <span class="str">`${<span class="kw">this</span>.nome} tem ${<span class="kw">this</span>.idade} anos`</span>; }
+
+    <span class="kw">static</span> <span class="fn">criarAnimal</span>(nome) { <span class="kw">return new</span> <span class="fn">Animal</span>(nome, <span class="num">0</span>); }
+}
+
+<span class="cm">// Herança</span>
+<span class="kw">class</span> <span class="fn">Cachorro</span> <span class="kw">extends</span> Animal {
+    <span class="fn">constructor</span>(nome, idade, raca) {
+        <span class="kw">super</span>(nome, idade);
+        <span class="kw">this</span>.raca = raca;
+    }
+
+    <span class="fn">fazerSom</span>() { console.<span class="fn">log</span>(<span class="str">`${<span class="kw">this</span>.nome} late: Au Au!`</span>); }
+}
+
+<span class="cm">// Encapsulamento com campos privados</span>
+<span class="kw">class</span> <span class="fn">ContaBancaria</span> {
+    <span class="cm">#saldo = 0;</span>  <span class="cm">// Campo privado</span>
+
+    <span class="fn">constructor</span>(titular) { <span class="kw">this</span>.titular = titular; }
+
+    <span class="fn">depositar</span>(valor) {
+        <span class="kw">if</span> (valor > <span class="num">0</span>) <span class="kw">this</span>.#saldo += valor;
+    }
+
+    <span class="fn">getSaldo</span>() { <span class="kw">return this</span>.#saldo; }
+}</pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">patterns.js — Padrões de Projeto e Funcional</span>
+            <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+          </div>
+<pre><span class="cm">// Singleton</span>
+<span class="kw">const</span> Database = (() => {
+    <span class="kw">let</span> instancia;
+    <span class="kw">function</span> <span class="fn">criarInstancia</span>() {
+        <span class="kw">return</span> { <span class="fn">conectar</span>: () => console.<span class="fn">log</span>(<span class="str">"Conectado"</span>) };
+    }
+    <span class="kw">return</span> {
+        <span class="fn">getInstance</span>: () => {
+            <span class="kw">if</span> (!instancia) instancia = <span class="fn">criarInstancia</span>();
+            <span class="kw">return</span> instancia;
+        }
+    };
+})();
+
+<span class="cm">// Programação Funcional — Composição</span>
+<span class="kw">const</span> compose   = (...fns) => x => fns.<span class="fn">reduceRight</span>((v, f) => <span class="fn">f</span>(v), x);
+<span class="kw">const</span> filtrarAtivos  = arr => arr.<span class="fn">filter</span>(u => u.ativo);
+<span class="kw">const</span> ordenarIdade   = arr => arr.<span class="fn">sort</span>((a, b) => a.idade - b.idade);
+<span class="kw">const</span> mapearNomes    = arr => arr.<span class="fn">map</span>(u => u.nome);
+
+<span class="kw">const</span> processar = <span class="fn">compose</span>(mapearNomes, ordenarIdade, filtrarAtivos);
+
+<span class="cm">// Currying</span>
+<span class="kw">const</span> multiplicar = a => b => a * b;
+<span class="kw">const</span> dobrar      = <span class="fn">multiplicar</span>(<span class="num">2</span>);
+console.<span class="fn">log</span>(<span class="fn">dobrar</span>(<span class="num">5</span>));  <span class="cm">// 10</span></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">apis.js — APIs Modernas do Navegador</span>
+            <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+          </div>
+<pre><span class="cm">// Web Storage</span>
+localStorage.<span class="fn">setItem</span>(<span class="str">'chave'</span>, <span class="str">'valor'</span>);
+<span class="kw">const</span> valor = localStorage.<span class="fn">getItem</span>(<span class="str">'chave'</span>);
+
+<span class="cm">// Geolocation API</span>
+<span class="kw">if</span> (<span class="str">'geolocation'</span> <span class="kw">in</span> navigator) {
+    navigator.geolocation.<span class="fn">getCurrentPosition</span>(
+        pos => console.<span class="fn">log</span>(pos.coords.latitude, pos.coords.longitude),
+        err => console.<span class="fn">error</span>(<span class="str">'Erro:'</span>, err)
+    );
+}
+
+<span class="cm">// Intersection Observer (lazy loading)</span>
+<span class="kw">const</span> observer = <span class="kw">new</span> <span class="fn">IntersectionObserver</span>((entries) => {
+    entries.<span class="fn">forEach</span>(entry => {
+        <span class="kw">if</span> (entry.isIntersecting)
+            entry.target.classList.<span class="fn">add</span>(<span class="str">'visible'</span>);
+    });
+});
+
+document.<span class="fn">querySelectorAll</span>(<span class="str">'.imagem'</span>).<span class="fn">forEach</span>(img => observer.<span class="fn">observe</span>(img));
+
+<span class="cm">// WebSocket</span>
+<span class="kw">const</span> ws = <span class="kw">new</span> <span class="fn">WebSocket</span>(<span class="str">'ws://localhost:8080'</span>);
+ws.onopen    = () => ws.<span class="fn">send</span>(<span class="str">'Olá servidor!'</span>);
+ws.onmessage = (e) => console.<span class="fn">log</span>(<span class="str">'Mensagem:'</span>, e.data);</pre>
+        </div>
+      </div>
+    </div><!-- end js -->
+
+    <div class="divider"><div class="divider-line"></div><div class="divider-text">Projetos Práticos</div><div class="divider-line"></div></div>
+
+    <!-- ════════════════════════════════════
+         PROJETOS
+    ════════════════════════════════════ -->
+    <div class="lesson-section reveal" id="proj-section">
+      <div class="ls-header">
+        <div class="ls-icon icon-proj">🚀</div>
+        <div class="ls-header-text">
+          <div class="ls-kicker kicker-proj">// coloque em prática</div>
+          <h2 class="ls-title">Projetos Práticos</h2>
+          <p class="ls-desc">Construa projetos reais combinando HTML, CSS e JavaScript. Cada projeto inclui demo ao vivo e código completo.</p>
+        </div>
+      </div>
+
+      <!-- PROJECT 1: TODO -->
+      <div class="project-card" id="proj-todo">
+        <div class="project-header">
+          <div class="project-title-wrap">
+            <h3>📝 Projeto 1 — To-Do List Interativa</h3>
+            <p>Lista de tarefas com localStorage, animações e estatísticas em tempo real.</p>
+          </div>
+          <div class="project-tags">
+            <span class="ptag ptag-html">HTML</span>
+            <span class="ptag ptag-css">CSS</span>
+            <span class="ptag ptag-js">JS</span>
+          </div>
+        </div>
+
+        <div class="project-demo">
+          <div class="demo-todo">
+            <h3>📝 Minha Lista de Tarefas</h3>
+            <div class="demo-input-row">
+              <input class="demo-input" type="text" id="demoTodoInput" placeholder="Nova tarefa...">
+              <button class="demo-add-btn" onclick="demoAddTask()">+</button>
+            </div>
+            <ul class="demo-list" id="demoTodoList">
+              <li class="demo-item"><span onclick="this.parentElement.classList.toggle('done')">Aprender HTML5</span><button class="demo-del" onclick="this.parentElement.remove()">✕</button></li>
+              <li class="demo-item"><span onclick="this.parentElement.classList.toggle('done')">Dominar CSS Grid</span><button class="demo-del" onclick="this.parentElement.remove()">✕</button></li>
+              <li class="demo-item done"><span onclick="this.parentElement.classList.toggle('done')">Criar primeiro site</span><button class="demo-del" onclick="this.parentElement.remove()">✕</button></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="project-code">
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <span class="code-lang">todo.js — Lógica Completa</span>
+              <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+            </div>
+<pre><span class="kw">let</span> tasks = <span class="fn">JSON</span>.<span class="fn">parse</span>(localStorage.<span class="fn">getItem</span>(<span class="str">'tasks'</span>)) || [];
+
+<span class="kw">function</span> <span class="fn">renderTasks</span>() {
+    <span class="kw">const</span> todoList = document.<span class="fn">getElementById</span>(<span class="str">'todoList'</span>);
+    todoList.innerHTML = <span class="str">''</span>;
+
+    tasks.<span class="fn">forEach</span>((task, index) => {
+        <span class="kw">const</span> li       = document.<span class="fn">createElement</span>(<span class="str">'li'</span>);
+        li.className    = <span class="str">`todo-item ${task.completed ? 'completed' : ''}`</span>;
+
+        <span class="kw">const</span> span      = document.<span class="fn">createElement</span>(<span class="str">'span'</span>);
+        span.textContent = task.text;
+        span.onclick    = () => <span class="fn">toggleTask</span>(index);
+
+        <span class="kw">const</span> btn       = document.<span class="fn">createElement</span>(<span class="str">'button'</span>);
+        btn.textContent = <span class="str">'Excluir'</span>;
+        btn.onclick     = () => <span class="fn">deleteTask</span>(index);
+
+        li.<span class="fn">append</span>(span, btn);
+        todoList.<span class="fn">appendChild</span>(li);
+    });
+
+    <span class="fn">updateStats</span>();
+    localStorage.<span class="fn">setItem</span>(<span class="str">'tasks'</span>, <span class="fn">JSON</span>.<span class="fn">stringify</span>(tasks));
+}
+
+<span class="kw">function</span> <span class="fn">addTask</span>() {
+    <span class="kw">const</span> input = document.<span class="fn">getElementById</span>(<span class="str">'todoInput'</span>);
+    <span class="kw">const</span> text  = input.value.<span class="fn">trim</span>();
+    <span class="kw">if</span> (text) {
+        tasks.<span class="fn">push</span>({ text, completed: <span class="kw">false</span>, createdAt: <span class="kw">new</span> <span class="fn">Date</span>().<span class="fn">toISOString</span>() });
+        input.value = <span class="str">''</span>;
+        <span class="fn">renderTasks</span>();
+    }
+}
+
+<span class="kw">const</span> <span class="fn">toggleTask</span> = index => { tasks[index].completed = !tasks[index].completed; <span class="fn">renderTasks</span>(); };
+<span class="kw">const</span> <span class="fn">deleteTask</span> = index => { tasks.<span class="fn">splice</span>(index, <span class="num">1</span>); <span class="fn">renderTasks</span>(); };
+
+document.<span class="fn">getElementById</span>(<span class="str">'addBtn'</span>).<span class="fn">addEventListener</span>(<span class="str">'click'</span>, addTask);
+document.<span class="fn">getElementById</span>(<span class="str">'todoInput'</span>).<span class="fn">addEventListener</span>(<span class="str">'keypress'</span>, e => {
+    <span class="kw">if</span> (e.key === <span class="str">'Enter'</span>) <span class="fn">addTask</span>();
+});
+
+<span class="fn">renderTasks</span>();</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECT 2: WEATHER -->
+      <div class="project-card" id="proj-weather">
+        <div class="project-header">
+          <div class="project-title-wrap">
+            <h3>🌤️ Projeto 2 — Weather App com API</h3>
+            <p>Aplicativo de clima conectado à OpenWeather API com loading spinner e dados detalhados.</p>
+          </div>
+          <div class="project-tags">
+            <span class="ptag ptag-html">HTML</span>
+            <span class="ptag ptag-css">CSS</span>
+            <span class="ptag ptag-js">JS + API</span>
+          </div>
+        </div>
+
+        <div class="project-demo">
+          <div class="demo-weather">
+            <h3>🌤️ Weather App</h3>
+            <input type="text" id="weatherInput" placeholder="Nome da cidade...">
+            <button onclick="demoWeather()">Buscar Clima</button>
+            <div class="weather-display" id="weatherDisplay">
+              <div class="weather-city" id="wCity"></div>
+              <div class="weather-temp" id="wTemp"></div>
+              <div class="weather-desc" id="wDesc"></div>
+              <div class="weather-grid">
+                <div class="weather-stat"><div class="ws-label">Umidade</div><div class="ws-val" id="wHum"></div></div>
+                <div class="weather-stat"><div class="ws-label">Vento</div><div class="ws-val" id="wWind"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="project-code">
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <span class="code-lang">weather.js — Fetch API + Async/Await</span>
+              <button class="copy-btn" onclick="copyCode(this)">COPIAR</button>
+            </div>
+<pre><span class="kw">const</span> API_KEY = <span class="str">'SUA_CHAVE_AQUI'</span>;
+
+<span class="kw">async function</span> <span class="fn">buscarClima</span>(cidade) {
+    <span class="kw">const</span> url = <span class="str">`https://api.openweathermap.org/data/2.5/weather`</span>
+              + <span class="str">`?q=${cidade}&appid=${API_KEY}&units=metric&lang=pt_br`</span>;
+
+    <span class="fn">mostrarLoading</span>(<span class="kw">true</span>);
+    <span class="kw">try</span> {
+        <span class="kw">const</span> res  = <span class="kw">await</span> <span class="fn">fetch</span>(url);
+        <span class="kw">if</span> (!res.ok) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">'Cidade não encontrada'</span>);
+        <span class="kw">const</span> data = <span class="kw">await</span> res.<span class="fn">json</span>();
+        <span class="fn">exibirClima</span>(data);
+    } <span class="kw">catch</span> (err) {
+        <span class="fn">mostrarErro</span>(err.message);
+    } <span class="kw">finally</span> {
+        <span class="fn">mostrarLoading</span>(<span class="kw">false</span>);
+    }
+}
+
+<span class="kw">function</span> <span class="fn">exibirClima</span>(data) {
+    document.<span class="fn">getElementById</span>(<span class="str">'cityName'</span>).textContent    = data.name;
+    document.<span class="fn">getElementById</span>(<span class="str">'temperature'</span>).textContent = <span class="str">`${<span class="fn">Math</span>.<span class="fn">round</span>(data.main.temp)}°C`</span>;
+    document.<span class="fn">getElementById</span>(<span class="str">'description'</span>).textContent = data.weather[<span class="num">0</span>].description;
+    document.<span class="fn">getElementById</span>(<span class="str">'humidity'</span>).textContent     = <span class="str">`${data.main.humidity}%`</span>;
+    document.<span class="fn">getElementById</span>(<span class="str">'wind'</span>).textContent          = <span class="str">`${data.wind.speed} m/s`</span>;
+    document.<span class="fn">getElementById</span>(<span class="str">'weatherInfo'</span>).style.display = <span class="str">'block'</span>;
+}
+
+document.<span class="fn">getElementById</span>(<span class="str">'searchBtn'</span>).<span class="fn">addEventListener</span>(<span class="str">'click'</span>, () => {
+    <span class="kw">const</span> cidade = document.<span class="fn">getElementById</span>(<span class="str">'cityInput'</span>).value.<span class="fn">trim</span>();
+    <span class="kw">if</span> (cidade) <span class="fn">buscarClima</span>(cidade);
+});</pre>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end projetos -->
+
+  </div><!-- end content -->
+</main>
+
+<button id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+/* ── SIDEBAR ── */
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+/* ── PROGRESS BAR ── */
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  document.getElementById('pgbar').style.width = pct + '%';
+  document.getElementById('btt').classList.toggle('show', h.scrollTop > 400);
+});
+
+/* ── ACTIVE NAV ── */
+const sections = [
+  { id: 'html-basico',   link: 'html-basico' },
+  { id: 'html-inter',    link: 'html-inter' },
+  { id: 'html-avancado', link: 'html-avancado' },
+  { id: 'css-basico',    link: 'css-basico' },
+  { id: 'css-inter',     link: 'css-inter' },
+  { id: 'css-avancado',  link: 'css-avancado' },
+  { id: 'js-basico',     link: 'js-basico' },
+  { id: 'js-inter',      link: 'js-inter' },
+  { id: 'js-avancado',   link: 'js-avancado' },
+  { id: 'proj-todo',     link: 'proj-todo' },
+  { id: 'proj-weather',  link: 'proj-weather' },
+];
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    const el = document.getElementById(s.id);
+    if (el && window.scrollY >= el.offsetTop - 120) current = s.link;
+  });
+  document.querySelectorAll('.nav-link').forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+
+/* ── REVEAL ON SCROLL ── */
+const revObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); revObs.unobserve(e.target); } });
+}, { threshold: 0.08, rootMargin: '0px 0px -50px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+/* ── COPY CODE ── */
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'COPIADO!';
+    btn.style.background = 'rgba(61,220,132,.2)';
+    btn.style.color = '#3ddc84';
+    setTimeout(() => { btn.textContent = 'COPIAR'; btn.style.background = ''; btn.style.color = ''; }, 2000);
+  });
+}
+
+/* ── DEMO TODO ── */
+function demoAddTask() {
+  const input = document.getElementById('demoTodoInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const li = document.createElement('li');
+  li.className = 'demo-item';
+  li.innerHTML = `<span onclick="this.parentElement.classList.toggle('done')">${text}</span><button class="demo-del" onclick="this.parentElement.remove()">✕</button>`;
+  li.style.animation = 'fadeUp .3s ease';
+  document.getElementById('demoTodoList').appendChild(li);
+  input.value = '';
+}
+document.getElementById('demoTodoInput').addEventListener('keypress', e => {
+  if (e.key === 'Enter') demoAddTask();
+});
+
+/* ── DEMO WEATHER (simulado) ── */
+const weatherData = {
+  'fortaleza':    { city: 'Fortaleza, BR',   temp: '32°C', desc: 'ensolarado ☀️',  hum: '65%', wind: '5.2 m/s' },
+  'são paulo':    { city: 'São Paulo, BR',    temp: '24°C', desc: 'nublado ⛅',    hum: '78%', wind: '3.1 m/s' },
+  'rio de janeiro':{ city: 'Rio de Janeiro',  temp: '30°C', desc: 'parcialmente nublado ⛅', hum: '82%', wind: '4.5 m/s' },
+  'brasília':     { city: 'Brasília, BR',     temp: '26°C', desc: 'seco 🌤️',       hum: '45%', wind: '2.8 m/s' },
+  'recife':       { city: 'Recife, BR',       temp: '31°C', desc: 'chuva leve 🌧️', hum: '88%', wind: '6.0 m/s' },
+};
+
+function demoWeather() {
+  const input = document.getElementById('weatherInput').value.trim().toLowerCase();
+  const data = weatherData[input] || {
+    city: input.charAt(0).toUpperCase() + input.slice(1),
+    temp: Math.floor(Math.random() * 20 + 15) + '°C',
+    desc: ['ensolarado ☀️','nublado ⛅','chuvoso 🌧️'][Math.floor(Math.random()*3)],
+    hum: Math.floor(Math.random() * 40 + 50) + '%',
+    wind: (Math.random() * 8 + 1).toFixed(1) + ' m/s'
+  };
+  document.getElementById('wCity').textContent = data.city;
+  document.getElementById('wTemp').textContent = data.temp;
+  document.getElementById('wDesc').textContent = data.desc;
+  document.getElementById('wHum').textContent = data.hum;
+  document.getElementById('wWind').textContent = data.wind;
+  document.getElementById('weatherDisplay').style.display = 'block';
+}
+document.getElementById('weatherInput').addEventListener('keypress', e => {
+  if (e.key === 'Enter') demoWeather();
+});
+</script>
+</body>
+</html>
